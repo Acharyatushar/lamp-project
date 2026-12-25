@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lamp Light Login</title>
+<style>
+  :root { --accent: #22d3ee; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+  body {
+    min-height: 100vh; display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 40px; padding: 60px 16px 30px; overflow-x: hidden; color: #e6edf3; background: #080b10;
+  }
+  /* coloured room glow */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -2; opacity: 0; transition: opacity .8s;
+    background: radial-gradient(circle at 35% 45%, color-mix(in srgb, var(--accent) 25%, transparent), transparent 60%);
+  }
+  body.on::before { opacity: 1; }
+
+  .star { position: fixed; width: 3px; height: 3px; border-radius: 50%; background: #fff; z-index: -1; animation: twinkle 3s infinite; }
+  @keyframes twinkle { 0%,100% { opacity: .1; } 50% { opacity: .7; } }
+
+  .colors { position: fixed; top: 16px; right: 16px; display: flex; gap: 10px; padding: 8px 12px; border-radius: 30px; background: #ffffff10; }
+  .colors button { width: 18px; height: 18px; border: 0; border-radius: 50%; cursor: pointer; transition: transform .2s; }
+  .colors button:hover { transform: scale(1.35); }
+
+  /* Lamp drawn with SVG */
+  svg { width: min(360px, 100%); overflow: visible; }
+  .beam, .halo { opacity: 0; transition: opacity .6s; }
+  .on .beam, .on .halo { opacity: 1; }
+  .bulb { fill: #3b424c; transition: fill .4s; }
+  .on .bulb { fill: #fff; filter: drop-shadow(0 0 14px var(--accent)) drop-shadow(0 0 30px var(--accent)); }
+  .cord { cursor: pointer; transform-origin: 195px 145px; animation: swing 3s ease-in-out infinite; outline: none; }
+  .cord.pull { animation: pull .4s; }
+  .cord:focus-visible circle { stroke: #fff; stroke-width: 3; }
+  @keyframes swing { 0%,100% { transform: rotate(3deg); } 50% { transform: rotate(-3deg); } }
+  @keyframes pull { 50% { transform: translateY(22px); } }
+
+  /* Glass login card */
+  .card {
+    width: 340px; max-width: 100%; padding: 28px; border-radius: 20px;
+    background: #ffffff0d; border: 1px solid #ffffff1f; backdrop-filter: blur(14px);
+    opacity: 0; visibility: hidden; transform: translateX(40px) scale(.95); transition: .6s;
+  }
+  .on .card {
+    opacity: 1; visibility: visible; transform: none;
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    box-shadow: 0 0 50px -15px var(--accent);
+  }
+  h2 { font-size: 28px; }
+  .sub { font-size: 13px; color: #8b949e; margin-top: 4px; }
+  .tabs { position: relative; display: flex; margin: 18px 0 6px; padding: 4px; border-radius: 12px; background: #00000055; }
+  .slider { position: absolute; top: 4px; left: 4px; width: calc(50% - 4px); height: calc(100% - 8px); border-radius: 9px; background: #ffffff1f; transition: transform .3s; }
+  .signup .slider { transform: translateX(100%); }
+  .tabs button { position: relative; flex: 1; padding: 9px; border: 0; background: none; color: #fff; cursor: pointer; }
+  .field { position: relative; margin-top: 16px; }
+  .field input {
+    width: 100%; padding: 14px 44px 14px 14px; border-radius: 10px; outline: none;
+    border: 1px solid #ffffff22; background: #00000050; color: #fff; transition: .3s;
+  }
+  .field input:focus { border-color: var(--accent); box-shadow: 0 0 14px -3px var(--accent); }
+  .eye { position: absolute; right: 12px; top: 13px; background: none; border: 0; color: var(--accent); font-size: 12px; cursor: pointer; }
+  .row { display: flex; justify-content: space-between; margin-top: 14px; font-size: 13px; }
+  .row input { accent-color: var(--accent); }
+  .row a { color: var(--accent); text-decoration: none; }
+  .submit {
+    width: 100%; margin-top: 20px; padding: 13px; border: 0; border-radius: 10px; cursor: pointer;
+    background: var(--accent); color: #06121a; font-weight: 700; font-size: 15px; transition: .25s;
+  }
+  .submit:hover { transform: translateY(-2px); box-shadow: 0 8px 22px -6px var(--accent); }
+  #message { margin-top: 12px; min-height: 18px; font-size: 13px; text-align: center; }
+  .shake { animation: shake .3s 2; }
+  @keyframes shake { 25% { translate: -8px; } 75% { translate: 8px; } }
+  .hint { width: 100%; text-align: center; color: #8b949e; font-size: 14px; }
+
+  .logged > svg, .logged > .card, .logged > .hint { display: none; }
+  #site { display: none; width: 100%; max-width: 900px; align-self: flex-start; }
+  .logged #site { display: block; }
+  #site header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  #site h3 { margin: 28px 0 12px; }
+  .pill { padding: 8px 16px; border-radius: 20px; border: 1px solid #ffffff2a; background: none; color: #fff; cursor: pointer; }
+  .pill.active { background: var(--accent); color: #06121a; font-weight: 700; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
+  .movie { overflow: hidden; border: 1px solid #ffffff22; border-radius: 14px; background: #161b22; color: #fff; text-align: left; cursor: pointer; transition: .25s; }
+  .movie:hover { transform: translateY(-6px); box-shadow: 0 10px 25px -10px var(--accent); }
+  .poster { display: grid; place-items: center; height: 170px; font-size: 60px; }
+  .movie b, .movie small { display: block; padding: 0 10px; }
+  .movie b { margin-top: 10px; } .movie small { color: #8b949e; padding-bottom: 12px; }
+  .song { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; margin-bottom: 8px; border-radius: 12px; background: #ffffff0d; }
+  #info { margin: 10px 0; min-height: 22px; color: var(--accent); }
+  .mine { flex-wrap: wrap; }
+  .mine .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mine a { text-decoration: none; }
+  .mine audio { width: 100%; }
+</style>
+</head>
+<body>
+
+<div class="colors">
+  <button style="background:#22d3ee" data-color="#22d3ee" aria-label="Blue"></button>
+  <button style="background:#f59e0b" data-color="#f59e0b" aria-label="Orange"></button>
+  <button style="background:#ec4899" data-color="#ec4899" aria-label="Pink"></button>
+  <button style="background:#22c55e" data-color="#22c55e" aria-label="Green"></button>
+  <button style="background:#a78bfa" data-color="#a78bfa" aria-label="Purple"></button>
+</div>
+
+<svg viewBox="0 0 300 360">
+  <defs>
+    <linearGradient id="beamFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color:var(--accent);stop-opacity:.55"/>
+      <stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/>
+    </linearGradient>
+  </defs>
+  <polygon class="beam" points="112,142 228,142 310,345 30,345" fill="url(#beamFill)"/>
+  <ellipse class="halo" cx="170" cy="340" rx="130" ry="16" style="fill:var(--accent);fill-opacity:.2"/>
+
+  <!-- base and arms -->
+  <ellipse cx="90" cy="338" rx="62" ry="13" fill="#20252d" stroke="#4b5563"/>
+  <g stroke="#7d8794" stroke-width="6" stroke-linecap="round" fill="none">
+    <path d="M84 334 L48 232 L130 105"/>
+    <path d="M100 334 L64 232 L146 105"/>
+  </g>
+  <g fill="#d4a94f" stroke="#80631f" stroke-width="3">
+    <circle cx="92" cy="332" r="9"/>
+    <circle cx="56" cy="232" r="11"/>
+    <circle cx="140" cy="103" r="9"/>
+  </g>
+
+  <!-- lamp head -->
+  <path d="M108 142 Q112 62 170 62 Q228 62 232 142 Z" fill="#262c35" stroke="#596270" stroke-width="2"/>
+  <path d="M126 120 Q132 84 162 76" fill="none" stroke="#ffffff30" stroke-width="6" stroke-linecap="round"/>
+  <ellipse class="bulb" cx="170" cy="142" rx="60" ry="11"/>
+
+  <!-- pull cord -->
+  <g class="cord" id="cord" tabindex="0" role="button" aria-label="Turn lamp on or off">
+    <line x1="195" y1="150" x2="195" y2="220" stroke="#cbd5e1" stroke-width="2"/>
+    <circle cx="195" cy="230" r="11" style="fill:var(--accent)"/>
+    <rect x="175" y="150" width="40" height="100" fill="transparent"/>
+  </g>
+</svg>
+
+<form class="card" id="form" novalidate>
+  <h2 id="heading">Welcome</h2>
+  <p class="sub">Sign in to continue to your account</p>
+  <div class="tabs" id="tabs">
+    <span class="slider"></span>
+    <button type="button" id="signInTab">Sign In</button>
+    <button type="button" id="signUpTab">Sign Up</button>
+  </div>
+  <div class="field"><input type="text" id="user" placeholder="Username or email" aria-label="Username or email"></div>
+  <div class="field">
+    <input type="password" id="pass" placeholder="Password" aria-label="Password">
+    <button type="button" class="eye" id="eye">SHOW</button>
+  </div>
+  <div class="row">
+    <label><input type="checkbox"> Remember me</label>
+    <a href="#" id="forgot">Forgot?</a>
+  </div>
+  <button class="submit" id="submit">Sign In →</button>
+  <p id="message"></p>
+</form>
+
+<p class="hint">Pull the cord to switch the light on or off</p>
+
+<main id="site">
+  <header>
+    <h2>🎬 Lamp Flix</h2>
+    <button class="pill" id="logout">Logout</button>
+  </header>
+  <p class="sub" id="hello"></p>
+  <h3>Movies</h3>
+  <div class="filters" id="movieFilters"></div>
+  <p id="info"></p>
+  <div class="grid" id="movies"></div>
+  <h3>Songs</h3>
+  <div class="filters" id="songFilters"></div>
+  <div id="songs" style="margin-top:12px"></div>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  // stars
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement("span");
+    s.className = "star";
+    s.style.left = Math.random() * 100 + "%";
+    s.style.top = Math.random() * 100 + "%";
+    s.style.animationDelay = Math.random() * 3 + "s";
+    document.body.appendChild(s);
+  }
+
+  // lamp on / off
+  function pullCord() {
+    document.body.classList.toggle("on");
+    $("cord").classList.add("pull");
+    setTimeout(() => $("cord").classList.remove("pull"), 400);
+  }
+  $("cord").addEventListener("click", pullCord);
+  $("cord").addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pullCord(); }
+  });
+
+  // light colour
+  document.querySelectorAll(".colors button").forEach(b =>
+    b.addEventListener("click", () =>
+      document.documentElement.style.setProperty("--accent", b.dataset.color)));
+
+  // sign in / sign up
+  function setMode(signUp) {
+    $("tabs").classList.toggle("signup", signUp);
+    $("heading").textContent = signUp ? "Join us" : "Welcome";
+    document.querySelector(".sub").textContent = signUp ? "Create your new account" : "Sign in to continue to your account";
+    $("submit").textContent = signUp ? "Sign Up →" : "Sign In →";
+    $("message").textContent = "";
+  }
+  $("signInTab").addEventListener("click", () => setMode(false));
+  $("signUpTab").addEventListener("click", () => setMode(true));
+
+  // show / hide password
+  $("eye").addEventListener("click", () => {
+    const hidden = $("pass").type === "password";
+    $("pass").type = hidden ? "text" : "password";
+    $("eye").textContent = hidden ? "HIDE" : "SHOW";
+  });
+
+  function say(text, color) {
+    $("message").textContent = text;
+    $("message").style.color = color;
+  }
+  $("forgot").addEventListener("click", e => {
+    e.preventDefault();
+    say("Password reset needs a backend.", "#8b949e");
+  });
+
+  // demo check only, nothing is sent
+  $("form").addEventListener("submit", e => {
+    e.preventDefault();
+    if ($("user").value.trim() && $("pass").value.length >= 6) {
+      $("hello").textContent = "Welcome, " + $("user").value.trim() + "!";
+      document.body.classList.add("logged");
+      window.scrollTo(0, 0);
+    } else {
+      say("Enter a username and a password of 6+ characters.", "#f87171");
+      $("form").classList.remove("shake");
+      void $("form").offsetWidth;
+      $("form").classList.add("shake");
+    }
+  });
+
+  // Sign In button runs away until the details are filled
+  const ready = () => $("user").value.trim() !== "" && $("pass").value.length >= 6;
+  let side = 1;
+  function runAway(e) {
+    if (ready()) return;
+    e.preventDefault();
+    side = -side;
+    $("submit").style.translate = (side * (60 + Math.random() * 40)) + "px " + (Math.random() * 20) + "px";
+    say("Add username and password (6+ characters) first 😄", "#f87171");
+  }
+  $("submit").addEventListener("pointerenter", runAway);
+  $("submit").addEventListener("click", runAway);
+  ["user", "pass"].forEach(id => $(id).addEventListener("input", () => {
+    if (ready()) { $("submit").style.translate = "0 0"; say("Now you can sign in ✔", "#22c55e"); }
+  }));
+
+  // Movies and songs (made-up names)
+  const movies = [
+    ["Iron Street", "Action", "🔥"], ["Last Mission", "Action", "🚁"],
+    ["Happy Hostel", "Comedy", "😂"], ["Wedding Chaos", "Comedy", "🎉"],
+    ["Silent House", "Horror", "👻"], ["Midnight Well", "Horror", "🕯️"],
+    ["Rain and You", "Romance", "💕"], ["Train to Heart", "Romance", "🚆"],
+    ["Star Colony", "Sci-Fi", "🚀"], ["Robot Friend", "Sci-Fi", "🤖"]
+  ];
+  // name, type, notes (Hz), seconds per note
+  const songs = [
+    ["Morning Breeze", "Chill", [262, 330, 392, 330, 294, 349, 440, 349], .45],
+    ["Night Drive", "Chill", [220, 262, 330, 262, 196, 247, 294, 247], .5],
+    ["Dance Floor", "Party", [523, 523, 659, 523, 784, 659, 587, 523], .18],
+    ["Festival Beat", "Party", [392, 494, 587, 784, 587, 494, 440, 392], .2],
+    ["First Love", "Romantic", [330, 392, 440, 494, 440, 392, 349, 330], .4],
+    ["Moon Letter", "Romantic", [294, 370, 440, 587, 554, 440, 370, 294], .42],
+    ["Mousumi Song 1", "Mousumi", "us94RvnCJwc"],
+    ["Mousumi Song 2", "Mousumi", "uA3fhDLxA5E"]
+  ];
+  const myFiles = {};  // MP3 files picked by the user
+
+  function drawMine(name, id) {
+    const row = document.createElement("div");
+    row.className = "song mine";
+    row.innerHTML = `<span>💖 ${name}</span>
+      <span class="actions">
+        <a class="pill active" href="https://youtu.be/${id}" target="_blank" rel="noopener">▶ Play on YouTube</a>
+        <label class="pill">Choose MP3<input type="file" accept="audio/*" hidden></label>
+      </span>
+      <audio controls hidden></audio>`;
+    const player = row.querySelector("audio");
+    const load = () => { player.src = myFiles[id]; player.hidden = false; };
+    if (myFiles[id]) load();
+    row.querySelector("a").onclick = () => { stopSong(); pauseFiles(); };
+    row.querySelector("input").onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      myFiles[id] = URL.createObjectURL(file);
+      load();
+      player.play();
+    };
+    player.onplay = () => { stopSong(); pauseFiles(player); };
+    $("songs").appendChild(row);
+  }
+  function pauseFiles(except) {
+    document.querySelectorAll("#songs audio").forEach(a => { if (a !== except) a.pause(); });
+  }
+
+  function filters(box, list, draw) {
+    ["All", ...new Set(list.map(x => x[1]))].forEach((type, i) => {
+      const b = document.createElement("button");
+      b.className = "pill" + (i ? "" : " active");
+      b.textContent = type;
+      b.onclick = () => {
+        $(box).querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+        b.classList.add("active");
+        draw(type);
+      };
+      $(box).appendChild(b);
+    });
+    draw("All");
+  }
+
+  function drawMovies(type) {
+    $("movies").innerHTML = "";
+    movies.forEach(([name, cat, icon], i) => {
+      if (type !== "All" && cat !== type) return;
+      const card = document.createElement("button");
+      card.className = "movie";
+      card.innerHTML = `<span class="poster" style="background:linear-gradient(160deg,hsl(${i * 37},60%,40%),#10141b)">${icon}</span><b>${name}</b><small>${cat}</small>`;
+      card.onclick = () => $("info").textContent = "Selected: " + name + " (demo, no video)";
+      $("movies").appendChild(card);
+    });
+  }
+
+  let audio, playing;
+  function stopSong() {
+    if (audio) audio.close();
+    audio = null;
+    if (playing) playing.textContent = "▶ Play";
+    playing = null;
+  }
+  function playSong(notes, speed, button) {
+    const same = playing === button;
+    stopSong();
+    if (same) return;
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    playing = button;
+    button.textContent = "⏸ Stop";
+    let last;
+    [...notes, ...notes].forEach((freq, i) => {
+      const osc = audio.createOscillator(), vol = audio.createGain();
+      const start = audio.currentTime + i * speed;
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      vol.gain.setValueAtTime(.15, start);
+      vol.gain.exponentialRampToValueAtTime(.001, start + speed);
+      osc.connect(vol).connect(audio.destination);
+      osc.start(start);
+      osc.stop(start + speed);
+      last = osc;
+    });
+    last.onended = () => { if (playing === button) stopSong(); };
+  }
+
+  function drawSongs(type) {
+    stopSong();
+    $("songs").innerHTML = "";
+    songs.forEach(([name, cat, notes, speed]) => {
+      if (type !== "All" && cat !== type) return;
+      if (cat === "Mousumi") return drawMine(name, notes);
+      const row = document.createElement("div");
+      row.className = "song";
+      row.innerHTML = `<span>🎵 ${name} · ${cat}</span><button class="pill">▶ Play</button>`;
+      const b = row.querySelector("button");
+      b.onclick = () => { pauseFiles(); playSong(notes, speed, b); };
+      $("songs").appendChild(row);
+    });
+  }
+
+  filters("movieFilters", movies, drawMovies);
+  filters("songFilters", songs, drawSongs);
+
+  $("logout").addEventListener("click", () => {
+    stopSong();
+    pauseFiles();
+    document.body.classList.remove("logged");
+    $("form").reset();
+    $("info").textContent = "";
+    say("", "");
+  });
+</script>
+</body>
+</html>

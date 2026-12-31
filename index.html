@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>User Login</title>
+<title>Lamp Light Login</title>
 <style>
   :root { --accent: #22d3ee; }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
@@ -165,16 +165,25 @@
 
 <main id="site">
   <header>
-    <h2>🎬Song Flix</h2>
+    <h2>🎬 Lamp Flix</h2>
     <button class="pill" id="logout">Logout</button>
   </header>
   <p class="sub" id="hello"></p>
 
-  <h3>Song</h3>
-  <div class="filters" id="songFilters"></div>
+  <h3>Movies</h3>
+  <div class="filters" id="movieFilters"></div>
   <p id="info"></p>
-  <div class="grid" id="song"></div>
-  
+  <div class="grid" id="movies"></div>
+
+  <h3>Songs</h3>
+  <div class="filters" id="songFilters"></div>
+  <div id="songs" style="margin-top:12px"></div>
+
+  <h3>💍 Shaadi Songs</h3>
+  <div class="filters" id="shaadiFilters"></div>
+  <div id="shaadiSongs" style="margin-top:12px"></div>
+</main>
+
 <script src="songs.js"></script>
 <script>
   const $ = id => document.getElementById(id);
@@ -263,17 +272,32 @@
     if (ready()) { $("submit").style.translate = "0 0"; say("Now you can sign in ✔", "#22c55e"); }
   }));
 
-  // song name, category, icon
-  const songss = [
-    ["Dj song", "Dj", "🚀"],
-    ["haldi", "haldi", "🥊"],
-    ["mahandi", "ok", "😂"],
-    ["Normal song","function"],
+  // movie name, category, icon
+  const movies = [
+    ["Sky Riders", "Action", "🚀"],
+    ["Iron Street", "Action", "🥊"],
+    ["Laugh Lane", "Comedy", "😂"],
+    ["Office Chaos", "Comedy", "🤪"],
+    ["Rain and You", "Romance", "💞"],
+    ["The Last Letter", "Romance", "💌"],
+    ["Dark House", "Horror", "👻"],
+    ["Jungle Friends", "Family", "🐯"]
+  ];
+
   // name, type, notes (Hz), seconds per note
   const songs = [
-    ["Gita Mora Parichaya", "Mousumi", "us94RvnCJwc"],
-    ["Mitha Prema", "Mousumi", "uA3fhDLxA5E"]
+    ["Morning Breeze", "Chill", [262, 330, 392, 330, 294, 349, 440, 349], .45],
+    ["Night Drive", "Chill", [220, 262, 330, 262, 196, 247, 294, 247], .5],
+    ["Dance Floor", "Party", [523, 523, 659, 523, 784, 659, 587, 523], .18],
+    ["Festival Beat", "Party", [392, 494, 587, 784, 587, 494, 440, 392], .2],
+    ["First Love", "Romantic", [330, 392, 440, 494, 440, 392, 349, 330], .4],
+    ["Moon Letter", "Romantic", [294, 370, 440, 587, 554, 440, 370, 294], .42],
+    ["Mousumi Song 1", "Mousumi", "us94RvnCJwc"],
+    ["Mousumi Song 2", "Mousumi", "uA3fhDLxA5E"]
   ];
+  const myFiles = {};  // MP3 files picked by the user
+
+  const icons = { Haldi: "💛", Mehndi: "🌿", DJ: "🎧", Wedding: "💍" };
 
   function drawMine(name, id) {
     const row = document.createElement("div");

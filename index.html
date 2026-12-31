@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lamp Light Login</title>
+<title>User Login</title>
 <style>
   :root { --accent: #22d3ee; }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
@@ -165,25 +165,16 @@
 
 <main id="site">
   <header>
-    <h2>🎬 Lamp Flix</h2>
+    <h2>🎬Song Flix</h2>
     <button class="pill" id="logout">Logout</button>
   </header>
   <p class="sub" id="hello"></p>
 
-  <h3>Movies</h3>
-  <div class="filters" id="movieFilters"></div>
-  <p id="info"></p>
-  <div class="grid" id="movies"></div>
-
-  <h3>Songs</h3>
+  <h3>Song</h3>
   <div class="filters" id="songFilters"></div>
-  <div id="songs" style="margin-top:12px"></div>
-
-  <h3>💍 Shaadi Songs</h3>
-  <div class="filters" id="shaadiFilters"></div>
-  <div id="shaadiSongs" style="margin-top:12px"></div>
-</main>
-
+  <p id="info"></p>
+  <div class="grid" id="song"></div>
+  
 <script src="songs.js"></script>
 <script>
   const $ = id => document.getElementById(id);

@@ -79,7 +79,7 @@
   .logged #site { display: block; }
   #site header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
   #site h3 { margin: 28px 0 12px; }
-  .pill { padding: 8px 16px; border-radius: 20px; border: 1px solid #ffffff2a; background: none; color: #fff; cursor: pointer; }
+  .pill { padding: 8px 16px; border-radius: 20px; border: 1px solid #ffffff2a; background: none; color: #fff; cursor: pointer; text-decoration: none; font-size: 13px; }
   .pill.active { background: var(--accent); color: #06121a; font-weight: 700; }
   .filters { display: flex; flex-wrap: wrap; gap: 8px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
@@ -92,7 +92,6 @@
   #info { margin: 10px 0; min-height: 22px; color: var(--accent); }
   .mine { flex-wrap: wrap; }
   .mine .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  .mine a { text-decoration: none; }
   .mine audio { width: 100%; }
 </style>
 </head>
@@ -143,7 +142,7 @@
 
 <form class="card" id="form" novalidate>
   <h2 id="heading">Welcome</h2>
-  <p class="sub">Sign in to continue to your account</p>
+  <p class="sub" id="subtitle">Sign in to continue to your account</p>
   <div class="tabs" id="tabs">
     <span class="slider"></span>
     <button type="button" id="signInTab">Sign In</button>
@@ -170,15 +169,22 @@
     <button class="pill" id="logout">Logout</button>
   </header>
   <p class="sub" id="hello"></p>
+
   <h3>Movies</h3>
   <div class="filters" id="movieFilters"></div>
   <p id="info"></p>
   <div class="grid" id="movies"></div>
+
   <h3>Songs</h3>
   <div class="filters" id="songFilters"></div>
   <div id="songs" style="margin-top:12px"></div>
+
+  <h3>💍 Shaadi Songs</h3>
+  <div class="filters" id="shaadiFilters"></div>
+  <div id="shaadiSongs" style="margin-top:12px"></div>
 </main>
 
+<script src="songs.js"></script>
 <script>
   const $ = id => document.getElementById(id);
 
@@ -212,7 +218,7 @@
   function setMode(signUp) {
     $("tabs").classList.toggle("signup", signUp);
     $("heading").textContent = signUp ? "Join us" : "Welcome";
-    document.querySelector(".sub").textContent = signUp ? "Create your new account" : "Sign in to continue to your account";
+    $("subtitle").textContent = signUp ? "Create your new account" : "Sign in to continue to your account";
     $("submit").textContent = signUp ? "Sign Up →" : "Sign In →";
     $("message").textContent = "";
   }
@@ -265,7 +271,19 @@
   ["user", "pass"].forEach(id => $(id).addEventListener("input", () => {
     if (ready()) { $("submit").style.translate = "0 0"; say("Now you can sign in ✔", "#22c55e"); }
   }));
-  
+
+  // movie name, category, icon
+  const movies = [
+    ["Sky Riders", "Action", "🚀"],
+    ["Iron Street", "Action", "🥊"],
+    ["Laugh Lane", "Comedy", "😂"],
+    ["Office Chaos", "Comedy", "🤪"],
+    ["Rain and You", "Romance", "💞"],
+    ["The Last Letter", "Romance", "💌"],
+    ["Dark House", "Horror", "👻"],
+    ["Jungle Friends", "Family", "🐯"]
+  ];
+
   // name, type, notes (Hz), seconds per note
   const songs = [
     ["Morning Breeze", "Chill", [262, 330, 392, 330, 294, 349, 440, 349], .45],
@@ -278,6 +296,8 @@
     ["Mousumi Song 2", "Mousumi", "uA3fhDLxA5E"]
   ];
   const myFiles = {};  // MP3 files picked by the user
+
+  const icons = { Haldi: "💛", Mehndi: "🌿", DJ: "🎧", Wedding: "💍" };
 
   function drawMine(name, id) {
     const row = document.createElement("div");
@@ -378,8 +398,23 @@
     });
   }
 
+  function drawShaadi(type) {
+    $("shaadiSongs").innerHTML = "";
+    shaadiSongs.forEach(([name, cat, link]) => {
+      if (type !== "All" && cat !== type) return;
+      const url = link || "https://www.youtube.com/results?search_query=" + encodeURIComponent(name + " song");
+      const row = document.createElement("div");
+      row.className = "song";
+      row.innerHTML = `<span>${icons[cat] || "🎵"} ${name} · ${cat}</span>
+        <a class="pill" href="${url}" target="_blank" rel="noopener">▶ YouTube</a>`;
+      row.querySelector("a").onclick = () => { stopSong(); pauseFiles(); };
+      $("shaadiSongs").appendChild(row);
+    });
+  }
+
   filters("movieFilters", movies, drawMovies);
   filters("songFilters", songs, drawSongs);
+  filters("shaadiFilters", shaadiSongs, drawShaadi);
 
   $("logout").addEventListener("click", () => {
     stopSong();

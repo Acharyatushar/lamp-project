@@ -265,15 +265,7 @@
   ["user", "pass"].forEach(id => $(id).addEventListener("input", () => {
     if (ready()) { $("submit").style.translate = "0 0"; say("Now you can sign in ✔", "#22c55e"); }
   }));
-
-  // Movies and songs (made-up names)
-  const movies = [
-    ["Iron Street", "Action", "🔥"], ["Last Mission", "Action", "🚁"],
-    ["Happy Hostel", "Comedy", "😂"], ["Wedding Chaos", "Comedy", "🎉"],
-    ["Silent House", "Horror", "👻"], ["Midnight Well", "Horror", "🕯️"],
-    ["Rain and You", "Romance", "💕"], ["Train to Heart", "Romance", "🚆"],
-    ["Star Colony", "Sci-Fi", "🚀"], ["Robot Friend", "Sci-Fi", "🤖"]
-  ];
+  
   // name, type, notes (Hz), seconds per note
   const songs = [
     ["Morning Breeze", "Chill", [262, 330, 392, 330, 294, 349, 440, 349], .45],
